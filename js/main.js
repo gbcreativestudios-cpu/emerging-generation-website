@@ -1,3 +1,11 @@
+/* Netlify Identity sends people back to the site root with a token in the URL
+   (#access_token=…, #invite_token=…, #recovery_token=… or #confirmation_token=…)
+   after they log in or accept an invite. The CMS lives at /admin/, so pass the
+   token on there instead of leaving them on the public page. */
+if (/^#(access|invite|recovery|confirmation|email_change)_token=/.test(window.location.hash) && !window.location.pathname.startsWith('/admin')) {
+  window.location.replace('/admin/' + window.location.hash);
+}
+
 /* ============================================================
    Shared interactivity: mobile menu, "Get Involved" modal, and
    the onboarding form. Runs on every page after content loads.
@@ -171,9 +179,11 @@ function initFadeIn() {
 // never the nav bar sitting there alone while the hero is still
 // loading. Double rAF makes sure the browser paints the opacity:0
 // starting state first, otherwise the transition can get skipped.
-function revealPageContent() {
+function revealPageContent(opts) {
   const main = document.getElementById('page-content');
   if (!main) return;
+  // { instant: true } skips the fade/rise so the page is simply there.
+  if (opts && opts.instant) main.style.transition = 'none';
   requestAnimationFrame(() => requestAnimationFrame(() => {
     main.classList.add('is-loaded');
     setTimeout(revealChrome, 180);
