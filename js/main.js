@@ -1,3 +1,11 @@
+/* Netlify Identity sends people back to the site root with a token in the URL
+   (#access_token=…, #invite_token=…, #recovery_token=… or #confirmation_token=…)
+   after they log in or accept an invite. The CMS lives at /admin/, so pass the
+   token on there instead of leaving them on the public page. */
+if (/^#(access|invite|recovery|confirmation|email_change)_token=/.test(window.location.hash) && !window.location.pathname.startsWith('/admin')) {
+  window.location.replace('/admin/' + window.location.hash);
+}
+
 /* ============================================================
    Shared interactivity: mobile menu, "Get Involved" modal, and
    the onboarding form. Runs on every page after content loads.
